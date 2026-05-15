@@ -16,6 +16,7 @@ By the end of this session, you should be able to:
 - Run a React frontend  
 - Make a small change and see it reflected  
 
+
 ---
 
 ## Using Visual Studio Code
@@ -23,7 +24,7 @@ By the end of this session, you should be able to:
 Visual Studio Code is a lightweight and powerful code editor widely used for web development, supporting Python, JavaScript, and many modern technologies.
 
 ---
-
+jjjj
 ## Install Visual Studio Code
 
 You can install Visual Studio Code directly from the Ubuntu Software application by searching for:
