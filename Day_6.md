@@ -25,6 +25,36 @@ This lesson is organized around [MIL-41 — Day 6](https://george-xenogiannopoul
 
 The workshop focuses on one scikit-learn Random Forest classifier. Status is read through REST polling. WebSockets, Channels, live percentage progress, inference, deep learning, other algorithms, and hyperparameter optimization are out of scope.
 
+## Asynchronous ML Training Architecture
+
+```mermaid
+flowchart TD
+    A[React UI] -->|Start training request| B[Django REST API]
+    B -->|Create PENDING TrainingJob| C[(SQLite)]
+    B -->|Enqueue job ID| D[Redis Broker]
+    B -->|Return HTTP 202 and job ID| A
+    D -->|Deliver task| E[Celery Worker]
+    E -->|Read job and dataset| C
+    E -->|Fit and evaluate| F[Scikit-learn Pipeline]
+    F -->|Fitted pipeline| E
+    E -->|Save .joblib through Django storage| G[Django Storage]
+    E -->|Save metrics and job state| C
+    A -->|Poll status through REST| B
+    C -->|Return current state and metrics| B
+```
+
+### How the flow works
+
+1. React sends a training request to Django. Django checks the request, saves a `PENDING` `TrainingJob` in SQLite, and puts a task containing the job ID onto the queue. It returns HTTP `202 Accepted` with the job information; it does not wait for model training to finish.
+2. Redis is the message broker: it holds and delivers the queued task. Redis does not load the dataset or train the model.
+3. A Celery worker receives the task and runs it separately from Django's HTTP request. The worker reads the job and dataset from SQLite, so training can continue after the request has returned.
+4. The worker uses scikit-learn to prepare numeric features, fit the median imputer and Random Forest pipeline on the training split, and evaluate it on held-out samples.
+5. SQLite stores the training job, its state (`PENDING`, `RUNNING`, `COMPLETED`, or `FAILED`), and the evaluation metrics. The worker updates the state as training progresses and finishes.
+6. The worker serializes the fitted pipeline as a `.joblib` file and saves it through Django's storage system. SQLite keeps the model record and storage path; the artifact file itself is stored by Django storage.
+7. React polls the job's REST detail endpoint every two seconds. Django reads the latest state and metrics from SQLite and returns them; polling stops when the job is completed or failed.
+
+Day 7 will replace REST polling with WebSockets for job status updates.
+
 ## MIL-42 — Celery and Redis foundation
 
 Jira: [MIL-42 — Backend: Configure Celery and Redis](https://george-xenogiannopoulos.atlassian.net/browse/MIL-42).
