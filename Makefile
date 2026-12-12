@@ -11,7 +11,6 @@ help:
 	@echo "  test          Run backend tests"
 	@echo "  lint          Run pre-commit checks on all files"
 	@echo "  logs-backend  Show backend container logs"
-	@echo "  logs-worker   Show Celery worker logs"
 	@echo "  logs-frontend Show frontend container logs"
 
 install:
@@ -37,9 +36,6 @@ lint:
 
 logs-backend:
 	docker compose logs backend
-
-logs-worker:
-	docker compose logs worker
 
 logs-frontend:
 	docker compose logs frontend
