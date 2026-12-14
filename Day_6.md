@@ -48,7 +48,7 @@ Celery is initialized in `backend/medisp_image_lab/celery.py`, imported by the p
 1. Add Celery with its Redis transport to `backend/requirements.txt`.
 2. Create the Celery application, load Django settings, and enable task autodiscovery.
 3. Read the broker URL from `CELERY_BROKER_URL`; keep a local Redis default for non-Compose development.
-4. Add an internal Redis service and a single-concurrency Celery worker to `docker-compose.yml`.
+4. Add an internal Redis service and a single-concurrency Celery worker to `compose.yml`.
 5. Share the `backend/` mount between the web and worker services so they use the same SQLite and media files.
 6. Add a small health-check task and configuration/task tests.
 7. Document the service start-up, worker logs, ping check, and a queued task round trip.
